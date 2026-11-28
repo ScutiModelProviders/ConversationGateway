@@ -81,7 +81,7 @@
 </section>
 <h2>Saved gateways</h2>
 <div class="wrap"><table>
-  <thead><tr><th>Id</th><th>Provider</th><th>Model or address</th><th>Streams</th><th>Images</th><th>Tools</th><th>Reasoning</th><th>Schema</th><th title="Scuti services are checked on every load; the others show the result of the last Test.">Reachable</th><th>Actions</th></tr></thead>
+  <thead><tr><th>Id</th><th>Provider</th><th>Model or address</th><th>Streams</th><th>Images</th><th>Tools</th><th>Reasoning</th><th>Schema</th><th>Audio</th><th title="Scuti services are checked on every load; the others show the result of the last Test.">Reachable</th><th>Actions</th></tr></thead>
   <tbody id="rows"><tr><td colspan="10" class="muted">Enter the admin password and load.</td></tr></tbody>
 </table></div>
 <h2>Add or change a gateway</h2>
@@ -129,7 +129,7 @@ function iconButton(kind, label, tag = "button") {
   el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind]}</svg>`;
   return el;
 }
-const caps = ["streams", "images", "tools", "reasoning", "schema"];
+const caps = ["streams", "images", "tools", "reasoning", "schema", "audio"];
 const tiers = ["light", "standard", "heavy", "extreme"];
 const $ = (id) => document.getElementById(id);
 const say = (text, cls = "", scroll = true) => {

@@ -39,15 +39,19 @@ When an admin password is set, `/api/*` requires a caller token in `X-Internal-T
 | `cache` | Boolean; Anthropic prompt-cache breakpoints, ignored by other adapters; no response cache |
 | `stream` | Boolean; default false |
 
+Tool parameter and structured-output schemas omit `input` UI annotations at schema nodes before reaching the provider. Property names and values in `default`, `examples`, `enum`, and `const` are preserved.
+
 Unknown fields return 422. Text per block defaults to 400000 characters. A string `content` means one text block. Otherwise use these blocks:
 
 | Role | Blocks |
 |---|---|
-| user | `{type: "text", text}` or `{type: "image", media_type, data}` |
+| user | `{type: "text", text}`, `{type: "image", media_type, data}` or `{type: "audio", media_type, data}` |
 | assistant | Text or `{type: "tool_call", id, name, arguments: {}}`; optional message `reasoning_state` |
 | tool | `{type: "tool_result", id, text, is_error?: false}` |
 
 Images use base64 without a data URL prefix; media types PNG, JPEG, WebP or GIF. Defaults: 20 images, 16 MiB per image, 64 MiB total HTTP body. Scuti forwards images using an **unverified** user-message `images` field and lets the model service return 422. No CNV service currently documents that field.
+
+Audio uses base64 the same way; media types `audio/wav` or `audio/mpeg`, up to 20 MiB per file (`SERVICE_MAX_AUDIO_MB`, or **Largest audio file** in the runtime settings). Only OpenAI-compatible Chat Completions gateways send it, as `input_audio`, and only with the `audio` capability on; every other gateway returns 422 `audio_unsupported`.
 
 The caller executes returned tools and sends matching ids in tool-result messages on the next request. Echo Anthropic's opaque `reasoning_state` on the corresponding assistant message so signed thinking survives a tool round trip. Anthropic maps schema output through a forced tool; schema plus reasoning returns 422. Anthropic requires a budget of at least 1024 below max_tokens; omitted max_tokens grows to fit thinking unless the gateway ceiling prevents it. Explicit thinking budget wins over effort for Anthropic; OpenAI uses effort or estimates it from a budget. Scuti maps reasoning to a boolean and rejects non-auto tool_choice because CNV has no matching wire field.
 
@@ -76,7 +80,7 @@ The done line contains the full response, including accumulated content. Gateway
 
 ### Gateways
 
-Save gateway entries on `/admin/gateways.html`. Secrets are write-only; public entries expose `has_api_key`, `has_token` and AWS credential presence flags. Omitting a secret on an edit preserves it. Saved entries are private runtime state; protect the data volume because provider credentials must be stored in recoverable form.
+Save gateway entries on `/admin/gateways.html`. Secrets are write-only; public entries expose `has_api_key`, `has_token` and AWS credential presence flags. Omitting a secret on an edit preserves it. A secret field (`api_key`, `token`, AWS pair) may hold `env:NAME` (NAME like `ANTHROPIC_API_KEY`) instead of a key: the service reads that container environment variable at call time, stores only the reference and never returns the value. An unset or empty variable counts as no credential (`has_*` is false and calls fail as with a missing key). An adapter that keeps a client open picks up a changed variable after a restart. Saved entries are private runtime state; protect the data volume because provider credentials must be stored in recoverable form.
 
 | Provider / variant | Fields | Presets |
 |---|---|---|
@@ -89,7 +93,7 @@ Save gateway entries on `/admin/gateways.html`. Secrets are write-only; public e
 
 Presets are templates; placeholder addresses and deployment names must be filled by the operator. Literal external addresses come from Legion templates; Gemini uses the plan's unverified Google compatibility URL. CNV model labels are not sent upstream. URLs must have no credentials, query or fragment. Common options: label, timeout 1–1800 seconds (default 300), default max tokens, max tokens limit and capability overrides. Default output limits apply to every provider; configured ceilings also apply when a request omits max_tokens. Anthropic defaults to 4096 output tokens.
 
-Capabilities `streams`, `images`, `tools`, `reasoning`, `schema` default true for Anthropic/OpenAI. Scuti defaults only streams true; MiniCPM's preset enables tools, reasoning and schema. Other CNV presets leave them false. Capability mismatches return 422 without calling the model; Scuti images are the explicit pass-through exception. Listing probes only Scuti health, with a 3-second limit and 15-second reachability cache. Paid providers are not probed by listing; **Test** checks credentials and may incur a small request for Bedrock, Vertex or Azure. Gateway edits take effect on the next call. Active requests retain their original adapter until completion; clients and upstream streams close on replacement, disconnect or shutdown.
+Capabilities `streams`, `images`, `tools`, `reasoning`, `schema` default true for Anthropic/OpenAI. `audio` defaults false everywhere and can be switched on only for OpenAI-compatible Chat Completions. Scuti defaults only streams true; MiniCPM's preset enables tools, reasoning and schema. Other CNV presets leave them false. Capability mismatches return 422 without calling the model; Scuti images are the explicit pass-through exception. Listing probes only Scuti health, with a 3-second limit and 15-second reachability cache. Paid providers are not probed by listing; **Test** checks credentials and may incur a small request for Bedrock, Vertex or Azure. Gateway edits take effect on the next call. Active requests retain their original adapter until completion; clients and upstream streams close on replacement, disconnect or shutdown.
 
 ### Errors and limits
 
@@ -152,6 +156,7 @@ Containers on `citadel_core` use `http://conversationgateway:29407`; native call
 - Live calls to every provider, including Bedrock, Vertex and Azure credentials.
 - Gemini OpenAI-compatible tools and reasoning.
 - CNV image field (`images` on user messages).
+- Audio input with a real provider.
 - Docker image build and remote deployment.
 
 Task 11 sibling parity registrations and shared documentation remain the user's work.

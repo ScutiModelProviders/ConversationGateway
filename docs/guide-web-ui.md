@@ -26,9 +26,9 @@ Under the Model field, a link opens the provider's page of model names in a new 
 
 Open `/admin/gateways.html`, enter the password and Load gateways. Start from selects a preset and fills id, provider, variant, fields and capabilities. Provider is anthropic, openai or scuti; Variant selects key/bedrock/vertex or key/azure. Fill empty addresses and deployment/model names locally; addresses are never inferred from environment placeholders.
 
-Choose OpenAI API chat or responses and optionally its token-limit parameter. Common options are model, label, timeout (default 300 seconds), default max tokens and max tokens limit. Capability controls default/yes/no override streams, images, tools, reasoning and schema; default uses adapter defaults. The table shows capabilities and Scuti reachability; paid providers show a dash for reachability.
+Choose OpenAI API chat or responses and optionally its token-limit parameter. Common options are model, label, timeout (default 300 seconds), default max tokens and max tokens limit. Capability controls default/yes/no override streams, images, tools, reasoning, schema and audio; default uses adapter defaults. Audio is off by default; switch it on only for an OpenAI-compatible chat gateway whose model accepts audio. The table shows capabilities and Scuti reachability; paid providers show a dash for reachability.
 
-Save creates or updates the id. Edit loads public fields; saved secrets display a hint. Leaving a secret empty retains it. Test explicitly probes the provider and can cost a request for cloud variants; Delete asks for confirmation. Provider keys and model-service tokens differ from public caller tokens. Secrets remain in password inputs and private saved state; responses return only presence flags.
+Save creates or updates the id. Edit loads public fields; saved secrets display a hint. Leaving a secret empty retains it. A secret field also accepts `env:NAME`: the service then reads that environment variable at call time, stores only the reference and never shows the value; an unset variable means no key, and an open client picks up a changed variable after a restart. Test explicitly probes the provider and can cost a request for cloud variants; Delete asks for confirmation. Provider keys and model-service tokens differ from public caller tokens. Secrets remain in password inputs and private saved state; responses return only presence flags.
 
 MiniCPM's preset enables tools, reasoning and schema. Other CNV presets enable streaming only. Images pass through to Scuti using an unverified field; the model service may refuse them. Scuti only accepts automatic tool choice; other values return 422. Output ceilings include omitted max_tokens and reasoning budgets. See [provider details](../README.md#gateways).
 
@@ -43,6 +43,7 @@ GET/PUT `/admin/settings` requires the admin password. Saved options override en
 | Tools | 128 | 1–1024 |
 | Images | 20 | 1–200 |
 | Image size MiB | 16 | 1–64 |
+| Audio file size MiB | 20 | 1–64 |
 | Chats at once | 16 | 1–256; excess 429 with Retry-After |
 
 Data folder applies after restart; settings, gateways and tokens remain in the original state folder and existing files are not moved. No transcripts or results are saved. Usage counts one chat per request, closing its stream measurement after the first item as in DecisionGateway; later stream failures do not update that completed usage entry. X-Requester-Username labels aggregate usage and defaults to unknown.

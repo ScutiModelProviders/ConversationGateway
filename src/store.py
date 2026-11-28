@@ -3,6 +3,7 @@ returned. shortcut: secrets are stored in clear text because they must be sent a
 the data folder. Upgrade to a secret store if the host is shared."""
 from __future__ import annotations
 
+import os
 import re
 import threading
 from pathlib import Path
@@ -34,6 +35,16 @@ PROVIDERS: dict[str, dict[str, list[tuple[str, str, bool, bool]]]] = {
 }
 FORM = {"providers": PROVIDERS, "choices": {"api": ["chat", "responses"], "max_tokens_param": ["max_tokens", "max_completion_tokens"]}}
 ADDRESS = {"base_url", "azure_endpoint", "url"}
+ENV_REF = re.compile(r"env:([A-Z][A-Z0-9_]{0,63})")
+
+
+def resolve(entry: dict[str, Any]) -> dict[str, Any]:
+    """Copy of entry with each secret field of the form env:NAME replaced by that environment variable ("" when unset)."""
+    out = dict(entry)
+    for field in SECRETS:
+        if isinstance(value := out.get(field), str) and (ref := ENV_REF.fullmatch(value)):
+            out[field] = os.environ.get(ref.group(1), "")
+    return out
 
 
 class GatewayStore:
@@ -43,7 +54,7 @@ class GatewayStore:
 
     def all(self) -> dict[str, dict[str, Any]]:
         with self._lock:
-            return self._read()
+            return {gid: resolve(entry) for gid, entry in self._read().items()}
 
     def _read(self) -> dict[str, dict[str, Any]]:
         try:
@@ -58,9 +69,10 @@ class GatewayStore:
     @staticmethod
     def _public(gid: str, entry: dict[str, Any]) -> dict[str, Any]:
         out = {"id": gid, **{k: v for k, v in entry.items() if k not in SECRETS}}
+        resolved = resolve(entry)
         for secret, flag in SECRETS.items():
             if any(secret == f[0] for variant in PROVIDERS.get(entry.get("provider", ""), {}).values() for f in variant):
-                out[flag] = bool(entry.get(secret))
+                out[flag] = bool(resolved.get(secret))
         return out
 
     def put(self, gid: Any, data: Any) -> dict[str, Any]:

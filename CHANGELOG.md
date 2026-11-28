@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Model schema annotations
+
+Tool parameter and structured-output schemas omit `input` UI annotations before reaching providers. Parameter names and example values remain unchanged.
+
+### Audio input
+
+A user message may carry `{type: "audio", media_type: "audio/wav" | "audio/mpeg", data}`, up to 20 MiB per file (`SERVICE_MAX_AUDIO_MB`). New capability `audio`, off by default: only an OpenAI-compatible Chat Completions gateway can send it. No real provider has been sent audio yet.
+
+### Secrets by environment variable name
+
+A secret field (`api_key`, `token`, AWS pair) may hold `env:NAME` (NAME like `ANTHROPIC_API_KEY`) instead of a key: the service reads that container environment variable at call time, stores only the reference and never returns the value. An unset or empty variable counts as no credential (`has_*` is false and calls fail as with a missing key). An adapter that keeps a client open picks up a changed variable after a restart.
+
 ### FreeLLMAPI preset
 
 New `freellmapi` preset for the FreeLLMAPI router (AI/ModelEngines/FreeLLMApiService): provider `openai`, `api: chat`, starting address `http://127.0.0.1:29652/v1`. Set the address to the host that runs it, add its API key and a model name. It has no public model list, so its Models link opens the dashboard of your own FreeLLMAPI (port 29652) in a new tab, on the host the saved address names, like OmniRoute. The List models button still shows the names in the page.

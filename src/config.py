@@ -22,6 +22,7 @@ class Settings:
     max_tools: int = 128
     max_images: int = 20
     max_image_mb: int = 16
+    max_audio_mb: int = 20
     max_inflight: int = 16
     admin_password: str = ""
 
@@ -46,6 +47,7 @@ def _from_environment() -> Settings:
         max_tools=int(env("SERVICE_MAX_TOOLS", "128")),
         max_images=int(env("SERVICE_MAX_IMAGES", "20")),
         max_image_mb=int(env("SERVICE_MAX_IMAGE_MB", "16")),
+        max_audio_mb=int(env("SERVICE_MAX_AUDIO_MB", "20")),
         max_inflight=int(env("SERVICE_MAX_INFLIGHT", "16")),
         admin_password=env("SERVICE_ADMIN_PASSWORD", ""),
     )

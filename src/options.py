@@ -10,6 +10,7 @@ FIELDS = {  # Settings attribute -> (setting key, conversion)
     "max_tools": ("max_tools", int),
     "max_images": ("max_images", int),
     "max_image_mb": ("max_image_mb", int),
+    "max_audio_mb": ("max_audio_mb", int),
     "max_inflight": ("max_inflight", int),
 }
 
@@ -21,6 +22,7 @@ def schema(base: Settings) -> list[Setting]:
         Setting("max_tools", "Most tools per request", "int", base.max_tools, minimum=1, maximum=1024),
         Setting("max_images", "Most images per request", "int", base.max_images, minimum=1, maximum=200),
         Setting("max_image_mb", "Largest image (MiB)", "int", base.max_image_mb, minimum=1, maximum=64),
+        Setting("max_audio_mb", "Largest audio file (MiB)", "int", base.max_audio_mb, minimum=1, maximum=64),
         Setting("max_inflight", "Chats at once", "int", base.max_inflight, minimum=1, maximum=256,
                 help="More than this many at once get 429 with Retry-After."),
         Setting("data_path", "Data folder", "text", "", restart=True,
