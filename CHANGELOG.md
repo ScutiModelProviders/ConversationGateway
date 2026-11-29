@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Errors inside a started stream
+
+An error a provider sends after the stream has begun (HTTP status below 400) now has kind `unavailable` (`gateway_unavailable`) instead of no kind, so a caller can try another gateway.
+
+### Discriminator schemas
+
+Schema nodes also omit `discriminator`, which Gemini refuses. `oneOf` stays.
+
 ### Model schema annotations
 
 Tool parameter and structured-output schemas omit `input` UI annotations before reaching providers. Parameter names and example values remain unchanged.

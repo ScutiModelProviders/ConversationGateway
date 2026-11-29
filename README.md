@@ -39,7 +39,7 @@ When an admin password is set, `/api/*` requires a caller token in `X-Internal-T
 | `cache` | Boolean; Anthropic prompt-cache breakpoints, ignored by other adapters; no response cache |
 | `stream` | Boolean; default false |
 
-Tool parameter and structured-output schemas omit `input` UI annotations at schema nodes before reaching the provider. Property names and values in `default`, `examples`, `enum`, and `const` are preserved.
+Tool parameter and structured-output schemas omit `input` UI annotations and OpenAPI's `discriminator` at schema nodes before reaching the provider. Property names and values in `default`, `examples`, `enum`, and `const` are preserved.
 
 Unknown fields return 422. Text per block defaults to 400000 characters. A string `content` means one text block. Otherwise use these blocks:
 
@@ -104,7 +104,7 @@ Chat errors are `{error: {code, message, kind?}}`. Shared token middleware and a
 | rate_limit | Upstream 429 without quota wording; bounded Retry-After | 429 |
 | quota | Upstream 402 or 400/429 with quota, credit or billing wording | 402 |
 | auth | Upstream 401/403 | 502 |
-| unavailable | Transport failure, 5xx, malformed or truncated reply | 502; timeout 504 |
+| unavailable | Transport failure, 5xx, an error sent inside a stream that had started, malformed or truncated reply | 502; timeout 504 |
 
 Own errors: 422 invalid body, unknown gateway or capability mismatch; 413 oversized body; 429 in-flight cap with Retry-After 1. Upstream 400/404/422 become 422. Provider secrets are scrubbed from error messages. Caller token rate limits are independent of the default 16 chats in flight.
 
